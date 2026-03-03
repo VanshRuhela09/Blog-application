@@ -3,13 +3,20 @@
 
 A modern, client-side blog application built with React and Vite. Create, edit, search, and view blog posts with a simple, responsive UI. This README follows the structure you provided and is tailored to this codebase.
 
+**Live Demo**
+https://vansh-blog-app-h2cvdyg8gbbaasbs.centralindia-01.azurewebsites.net/
+
+
 **Table of Contents**
 
 - Features
 - Technology Stack
 - Local Setup
 - State Management Architecture
+- Redux vs Context
 - Deployment
+- public url
+- Docker
 - Assumptions
 - Project Structure
 - Author
@@ -39,7 +46,11 @@ A modern, client-side blog application built with React and Vite. Create, edit, 
 - Context API (`ThemeContext`, `ToastContext`) for cross-cutting UI concerns
 - Plain CSS (project uses `src/App.css` and `src/index.css` for styles)
 
-> This project does not include Redux by default. State for blogs is managed in components/features and can persist to `localStorage` or be wired to an API.
+- Redux Toolkit (for blog state management)
+- Context API (`ThemeContext`, `ToastContext`) for cross-cutting UI concerns
+- Tailwind CSS (utility-first styling)
+
+> This project uses Redux (`@reduxjs/toolkit`) for blog management and the Context API for UI concerns (theme, toasts). Blog state may persist to `localStorage` or be wired to an API.
 
 ---
 
@@ -75,6 +86,11 @@ npm run preview
 
 Available scripts are in `package.json` (typically `dev`, `build`, `preview`).
 
+Notes and platform tips:
+
+- No environment variables are required by default — the app is client-side and uses local persistence. If you integrate an API, document any `ENV` variables you add in this file.
+- On Windows, if Docker is used, ensure Docker Desktop is running before building/running the image.
+
 ---
 
 ## 🏗 State Management Architecture
@@ -86,6 +102,19 @@ This project uses a simple, pragmatic approach:
 
 Design rationale: keep ephemeral UI concerns in Context, and keep blog CRUD logic contained in feature modules or an API layer to avoid unnecessary global state.
 
+Implementation note:
+
+- This repository uses **Redux (Redux Toolkit)** to manage blog CRUD/state (actions, reducers, and slices). Keep using Context for UI-only cross-cutting concerns like theme and toast notifications. If you add more global UI state, Context remains appropriate; for complex data flows, prefer Redux Toolkit.
+
+### Redux vs Context
+
+This project uses the Context API for cross-cutting UI concerns and local feature state for blog data. A short comparison to help you decide if/when to migrate to Redux:
+
+- **Context API**: Lightweight, built into React, great for UI concerns (theme, toasts) and small-to-moderate shared state. Less boilerplate and simpler to reason about for this codebase.
+- **Redux (Redux Toolkit)**: Better for large-scale apps with complex derived state, many update paths, or when you need advanced tooling (time-travel debugging, middleware, predictable reducers). Adds more structure and boilerplate but improves scalability.
+
+Recommendation for this repo: keep `Context` + local feature state unless you add complex cross-cutting state or need middleware/advanced debugging. If you decide to adopt Redux, prefer `@reduxjs/toolkit` and colocate slices under `src/app/`.
+
 ---
 
 ## 🚀 Deployment
@@ -96,6 +125,9 @@ This is a static single-page React app built with Vite. Typical deployment steps
 2. Upload `dist/` to any static host (Netlify, Vercel, Firebase Hosting, GitHub Pages, S3 + CloudFront)
 
 If you use client-side routing (React Router), configure your host to rewrite all routes to `index.html`.
+
+## 🌐 Public URL
+https://vansh-blog-app-h2cvdyg8gbbaasbs.centralindia-01.azurewebsites.net/
 
 ## 🐳 Docker
 
@@ -137,6 +169,8 @@ If you change the app and want to redeploy, re-run `npm run build` then rebuild 
 1. Client-side application — no backend included by default.
 2. No authentication — all users can create/edit/delete posts.
 3. Data persistence is optional — by default you may use `localStorage` or integrate a REST API.
+4. `nginx.conf` is configured for SPA routing and the provided `Dockerfile` serves `dist/` via `nginx:alpine`.
+5. Builds produce a `dist/` directory that is deployable to any static host; adjust `vite.config.js` `base` when deploying to a sub-path.
 
 ---
 
